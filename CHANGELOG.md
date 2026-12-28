@@ -2,6 +2,11 @@
 
 All notable changes to `artisan-cloudflare` will be documented in this file.
 
+## 2.10.0 - 2026-12-28
+
+-   Add support for Guzzle 8
+-   Fix a `TypeError` when the connection to the API fails
+
 ## 2.9.0 - 2026-06-03
 
 -   Laravel 13.x Compatibility [#28](https://github.com/sebdesign/artisan-cloudflare/pull/28)

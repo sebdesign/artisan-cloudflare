@@ -47,8 +47,8 @@ class ServiceProvider extends IlluminateServiceProvider
         $authorization = isset($config['token']) ? [
             'Authorization' => "Bearer {$config['token']}",
         ] : [
-            'X-Auth-Key' => $config['key'],
-            'X-Auth-Email' => $config['email'],
+            'X-Auth-Key' => (string) $config['key'],
+            'X-Auth-Email' => (string) $config['email'],
         ];
 
         return new GuzzleClient([
