@@ -4,7 +4,7 @@ namespace Sebdesign\ArtisanCloudflare;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Promise\Each;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\RequestOptions;
@@ -130,8 +130,8 @@ class Client
     protected function onRejected(Collection $results)
     {
         /*
-         * @param  \GuzzleHttp\Exception\RequestException $reason
-         * @param  string                                 $identifier
+         * @param  \GuzzleHttp\Exception\TransferException $reason
+         * @param  string                                  $identifier
          * @return \Illuminate\Support\Collection<string,\Sebdesign\ArtisanCloudflare\Zone>
          */
         return function ($reason, $identifier) use ($results) {
@@ -145,14 +145,15 @@ class Client
     }
 
     /**
-     * Transform a request exception into a result object.
+     * Transform a transfer exception into a result object.
      */
-    protected function handleException(RequestException $e): Zone
+    protected function handleException(TransferException $e): Zone
     {
-        if ($e->hasResponse()) {
-            /** @var ResponseInterface $response */
-            $response = $e->getResponse();
+        // In Guzzle 8 only the exceptions that carry a response have this method.
+        /** @var ResponseInterface|null $response */
+        $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
 
+        if ($response) {
             if ($e instanceof ClientException) {
                 return $this->getBody($response);
             }

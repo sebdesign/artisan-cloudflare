@@ -2,6 +2,8 @@
 
 namespace Sebdesign\ArtisanCloudflare\Test;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Test;
 use Sebdesign\ArtisanCloudflare\Client;
@@ -136,5 +138,32 @@ class ClientTest extends TestCase
                 ],
             ],
         ]), $results->get('bar'));
+    }
+
+    #[Test]
+    public function it_handles_connection_errors(): void
+    {
+        // Arrange
+
+        $client = $this->app[Client::class];
+        $this->handler->append(new ConnectException('Could not resolve host', new Request('DELETE', 'foo')));
+
+        // Act
+
+        $results = $client->purge(Collection::make([
+            'foo' => new Zone(['bar' => 'baz']),
+        ]));
+
+        // Assert
+
+        $this->assertEquals(new Zone([
+            'success' => false,
+            'errors' => [
+                [
+                    'code' => 0,
+                    'message' => 'Could not resolve host',
+                ],
+            ],
+        ]), $results->get('foo'));
     }
 }

@@ -123,6 +123,30 @@ class ServiceProviderTest extends TestCase
     }
 
     #[Test]
+    public function it_casts_missing_credentials_to_strings(): void
+    {
+        // Arrange
+
+        $this->app['config']->set([
+            'cloudflare.key' => null,
+            'cloudflare.email' => null,
+        ]);
+
+        $this->registerServiceProvider();
+
+        // Act
+
+        $client = $this->app[Client::class];
+
+        // Assert
+
+        $headers = $client->getClient()->getConfig('headers');
+
+        $this->assertSame('', $headers['X-Auth-Key']);
+        $this->assertSame('', $headers['X-Auth-Email']);
+    }
+
+    #[Test]
     public function it_registers_the_purge_command(): void
     {
         // Arrange
